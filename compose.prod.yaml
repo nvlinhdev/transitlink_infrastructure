@@ -1,0 +1,4 @@
+services:
+  keycloak:
+    environment:
+      KEYCLOAK_PROXY_HEADERS: xforwarded
