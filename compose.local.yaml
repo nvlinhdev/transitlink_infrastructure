@@ -1,0 +1,16 @@
+services:
+  redis:
+    ports:
+      - "6379:6379"
+
+  transitlink-db:
+    ports:
+      - "5432:5432"
+
+  transitlink:
+    volumes:
+      - ../transitlink/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
+
+  nginx:
+    volumes:
+      - ./nginx/config/local:/opt/bitnami/nginx/conf/server_blocks/:ro

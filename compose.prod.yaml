@@ -2,3 +2,28 @@ services:
   keycloak:
     environment:
       KEYCLOAK_PROXY_HEADERS: xforwarded
+  
+  transitlink-frontend:
+    image: registry.gitlab.com/sep490_g80/transit-link-web-app:dev
+    container_name: transitlink-frontend
+    networks:
+      - gateway
+    depends_on:
+      transitlink:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: "curl -f http://localhost || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  
+  nginx:
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/config/prod:/opt/bitnami/nginx/conf/server_blocks/:ro
+      - ./letsencrypt:/certs
+    depends_on:
+      transitlink-frontend:
+        condition: service_healthy
