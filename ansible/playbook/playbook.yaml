@@ -1,0 +1,15 @@
+---
+- name: Provision TransitLink Server
+  hosts: transitlink
+  become: true
+
+  vars_files:
+    - group_vars/secrets.yml
+
+  roles:
+    - common
+    - user
+    - docker
+    - ssh_hardening
+    - deploy
+    - certbot

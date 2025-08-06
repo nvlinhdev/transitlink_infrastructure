@@ -1,5 +1,7 @@
 .env.*
 !.env.example
 
-transitlink/*
-!transitlink/config/
+docker/transitlink/*
+!docker/transitlink/config/
+*.override.yaml
+docker/certbot/cloudflare.ini

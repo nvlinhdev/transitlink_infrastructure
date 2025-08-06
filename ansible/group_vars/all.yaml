@@ -1,0 +1,5 @@
+# Không chứa secrets
+email_for_ssl: linhnv.work.dev@gmail.com
+domain_frontend: transitlink.dpdns.org
+domain_api: api.transitlink.dpdns.org
+domain_auth: auth.transitlink.dpdns.org

@@ -1,0 +1,51 @@
+---
+- name: Ensure certbot folders exist
+  ansible.builtin.file:
+    path: "/home/transitlink/docker/{{ item }}"
+    state: directory
+    owner: transitlink
+    group: transitlink
+    mode: "0755"
+  loop:
+    - certbot
+    - letsencrypt
+    - lib/letsencrypt
+
+- name: Copy Cloudflare credentials
+  ansible.builtin.copy:
+    src: ../../../docker/certbot/cloudflare.ini
+    dest: /home/transitlink/docker/certbot/cloudflare.ini
+    owner: transitlink
+    group: transitlink
+    mode: "0400"
+
+- name: Run certbot to generate SSL cert
+  ansible.builtin.shell: |
+    docker run --rm \
+      -v "/home/transitlink/docker/certbot/cloudflare.ini:/cloudflare.ini" \
+      -v "/home/transitlink/docker/letsencrypt:/etc/letsencrypt" \
+      -v "/home/transitlink/docker/lib/letsencrypt:/var/lib/letsencrypt" \
+      certbot/dns-cloudflare certonly \
+        --dns-cloudflare \
+        --dns-cloudflare-credentials /cloudflare.ini \
+        --dns-cloudflare-propagation-seconds 30 \
+        -d {{ domain_frontend }} \
+        -d {{ domain_api }} \
+        -d {{ domain_auth }} \
+        --email {{ email_for_ssl }} \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive
+  args:
+    creates: /home/transitlink/docker/letsencrypt/live/{{ domain_frontend }}/fullchain.pem
+
+- name: Create certbot renew cron job
+  ansible.builtin.cron:
+    name: "Renew SSL via certbot monthly"
+    minute: "0"
+    hour: "3"
+    day: "1"
+    month: "*"
+    weekday: "*"
+    user: transitlink
+    job: "cd /home/transitlink/docker && docker run --rm -v \"$(pwd)/certbot/cloudflare.ini:/cloudflare.ini\" -v \"$(pwd)/letsencrypt:/etc/letsencrypt\" -v \"$(pwd)/lib/letsencrypt:/var/lib/letsencrypt\" certbot/dns-cloudflare renew && docker restart nginx"

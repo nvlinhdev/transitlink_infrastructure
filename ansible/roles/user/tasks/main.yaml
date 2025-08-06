@@ -1,0 +1,14 @@
+---
+- name: Add transitlink user
+  user:
+    name: transitlink
+    shell: /bin/bash
+    groups: sudo,docker
+    append: yes
+    create_home: yes
+
+- name: Setup SSH authorized_keys
+  ansible.posix.authorized_key:
+    user: transitlink
+    key: "{{ local_ssh_pubkey }}"
+    state: present

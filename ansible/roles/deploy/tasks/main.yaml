@@ -1,0 +1,15 @@
+---
+- name: Copy docker folder to server
+  ansible.builtin.copy:
+    src: ../../../../docker/
+    dest: /home/transitlink/docker/
+    owner: transitlink
+    group: transitlink
+    mode: '0755'
+
+- name: Run Docker Compose
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /home/transitlink/docker
+  register: deploy_docker_compose_output
+  changed_when: "'Creating' in deploy_docker_compose_output.stdout"
