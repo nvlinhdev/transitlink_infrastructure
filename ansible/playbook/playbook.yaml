@@ -4,12 +4,13 @@
   become: true
 
   vars_files:
-    - group_vars/secrets.yml
+    - ../group_vars/secret.yaml
+    - ../group_vars/all.yaml
 
   roles:
     - common
-    - user
     - docker
+    - user
     - ssh_hardening
     - deploy
     - certbot

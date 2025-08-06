@@ -20,12 +20,12 @@
     mode: "0400"
 
 - name: Run certbot to generate SSL cert
-  ansible.builtin.shell: |
-    docker run --rm \
-      -v "/home/transitlink/docker/certbot/cloudflare.ini:/cloudflare.ini" \
-      -v "/home/transitlink/docker/letsencrypt:/etc/letsencrypt" \
-      -v "/home/transitlink/docker/lib/letsencrypt:/var/lib/letsencrypt" \
-      certbot/dns-cloudflare certonly \
+  community.docker.docker_container: 
+    name: certbot
+    image: certbot/dns-cloudflare
+    auto_remove: true
+    command: >
+      certonly \
         --dns-cloudflare \
         --dns-cloudflare-credentials /cloudflare.ini \
         --dns-cloudflare-propagation-seconds 30 \
@@ -36,8 +36,11 @@
         --agree-tos \
         --no-eff-email \
         --non-interactive
-  args:
-    creates: /home/transitlink/docker/letsencrypt/live/{{ domain_frontend }}/fullchain.pem
+    volumes:
+      - /home/transitlink/docker/certbot/cloudflare.ini:/cloudflare.ini:ro
+      - /home/transitlink/docker/letsencrypt:/etc/letsencrypt
+      - /home/transitlink/docker/lib/letsencrypt:/var/lib/letsencrypt    
+    state: started
 
 - name: Create certbot renew cron job
   ansible.builtin.cron:

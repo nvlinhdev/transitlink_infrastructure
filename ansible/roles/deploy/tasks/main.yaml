@@ -8,8 +8,15 @@
     mode: '0755'
 
 - name: Run Docker Compose
-  ansible.builtin.command: docker compose up -d
-  args:
-    chdir: /home/transitlink/docker
-  register: deploy_docker_compose_output
-  changed_when: "'Creating' in deploy_docker_compose_output.stdout"
+  community.docker.docker_compose_v2:
+    project_src: /home/transitlink/docker
+    files:
+      - compose.yaml
+      - compose.prod.yaml
+      - compose.override.yaml
+    env_files:
+      - .env.prod
+    state: present
+    pull: always
+    build: never
+    wait: true
