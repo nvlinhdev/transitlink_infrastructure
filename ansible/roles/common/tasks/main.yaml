@@ -1,11 +1,11 @@
 ---
 - name: Update and upgrade system
-  apt:
+  ansible.builtin.apt:
     update_cache: yes
     upgrade: dist
 
 - name: Install base packages
-  apt:
+  ansible.builtin.apt:
     name:
       - curl
       - git

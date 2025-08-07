@@ -1,0 +1,7 @@
+---
+- name: Setup Docker
+  hosts: transitlink
+  become: true
+
+  roles:
+    - docker

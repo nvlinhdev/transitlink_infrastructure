@@ -7,10 +7,10 @@
     - ../group_vars/secret.yaml
     - ../group_vars/all.yaml
 
-  roles:
-    - common
-    - docker
-    - user
-    - ssh_hardening
-    - deploy
-    - certbot
+  tasks:
+    - name: config server
+      include_tasks:
+        - config_server.yaml    
+    - name: deploy
+      include_tasks:
+        - deploy.yaml

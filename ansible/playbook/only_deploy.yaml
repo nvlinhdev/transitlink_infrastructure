@@ -1,0 +1,11 @@
+---
+- name: Deploy TransitLink system
+  hosts: transitlink
+
+  vars_files:
+    - ../group_vars/secret.yaml
+    - ../group_vars/all.yaml
+
+  roles:
+    - certbot
+    - deploy

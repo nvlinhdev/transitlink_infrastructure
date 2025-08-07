@@ -1,0 +1,51 @@
+---
+- name: Create user, add password, group and SSH access
+  become: yes
+
+  vars_prompt:
+    - name: "new_user"
+      prompt: "Enter username"
+    - name: "user_password"
+      prompt: "Enter password for the user"
+      private: yes
+
+  vars:
+    user_home: "/home/{{ new_user }}"
+    ssh_public_key_path: "~/.ssh/id_rsa.pub"
+
+  tasks:
+
+    - name: Hash the password
+      set_fact:
+        user_password_hashed: "{{ user_password | password_hash('sha512') }}"
+
+    - name: Ensure primary group exists
+      group:
+        name: "{{ new_user }}"
+        state: present
+
+    - name: Create the user
+      user:
+        name: "{{ new_user }}"
+        password: "{{ user_password_hashed }}"
+        group: "{{ new_user }}"
+        shell: /bin/bash
+        home: "{{ user_home }}"
+        create_home: yes
+        groups: sudo,docker
+        append: yes
+        state: present
+
+    - name: Create .ssh directory
+      file:
+        path: "{{ user_home }}/.ssh"
+        state: directory
+        owner: "{{ new_user }}"
+        group: "{{ new_user }}"
+        mode: '0700'
+
+    - name: Add public key to authorized_keys
+      authorized_key:
+        user: "{{ new_user }}"
+        key: "{{ lookup('file', ssh_public_key_path) }}"
+        state: present

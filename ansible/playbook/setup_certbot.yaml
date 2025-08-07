@@ -1,0 +1,11 @@
+---
+- name: Setup Certbot
+  hosts: transitlink
+  become: true
+
+  vars_files:
+    - ../group_vars/secret.yaml
+    - ../group_vars/all.yaml
+
+  roles:
+    - certbot

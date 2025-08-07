@@ -1,19 +1,26 @@
+main.yaml
 ---
 - name: Copy docker folder to server
   ansible.builtin.copy:
-    src: ../../../../docker/
-    dest: /home/transitlink/docker/
-    owner: transitlink
-    group: transitlink
+    src: "{{ playbook_dir }}/../../docker/"
+    dest: "{{ project_dir }}"
+    owner: "{{ uid }}"
+    group: "{{ gid }}"
     mode: '0755'
+
+- name: Log in to gitlab registry
+  ansible.builtin.command:
+    cmd: "docker login registry.gitlab.com -u {{ gitlab_username }} -p {{ gitlab_password }}"
+    creates: ~/.docker/config.json
 
 - name: Run Docker Compose
   community.docker.docker_compose_v2:
-    project_src: /home/transitlink/docker
+    project_src: "{{ project_dir }}"
     files:
       - compose.yaml
       - compose.prod.yaml
-      - compose.override.yaml
+      - compose.api.yaml
+      - compose.web.yaml
     env_files:
       - .env.prod
     state: present

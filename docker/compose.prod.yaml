@@ -4,7 +4,7 @@ services:
       KEYCLOAK_PROXY_HEADERS: xforwarded
   
   transitlink-frontend:
-    image: registry.gitlab.com/sep490_g80/transit-link-web-app:dev
+    image: registry.gitlab.com/sep490_g80/transit-link-web-app
     container_name: transitlink-frontend
     networks:
       - gateway

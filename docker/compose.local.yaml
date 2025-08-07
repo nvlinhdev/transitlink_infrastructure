@@ -9,7 +9,7 @@ services:
 
   transitlink:
     volumes:
-      - ../transitlink/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
+      - ../../transitlink/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
 
   nginx:
     volumes:
