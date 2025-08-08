@@ -1,4 +1,3 @@
-main.yaml
 ---
 - name: Copy docker folder to server
   ansible.builtin.copy:
@@ -7,6 +6,15 @@ main.yaml
     owner: "{{ uid }}"
     group: "{{ gid }}"
     mode: '0755'
+
+- name: make directory for backups
+  ansible.builtin.file:
+    path: "/backups"
+    owner: "{{ uid }}"
+    group: "{{ gid }}"
+    mode: '0750'
+    recurse: true
+    state: directory
 
 - name: Log in to gitlab registry
   ansible.builtin.command:
