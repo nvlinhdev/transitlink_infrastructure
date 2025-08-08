@@ -144,9 +144,7 @@ check_database_connection() {
 }
 
 create_backup_dir() {
-    # Convert to absolute path
-    BACKUP_DIR=$(realpath "$BACKUP_DIR")
-
+    # Nếu chưa tồn tại thì tạo
     if [[ ! -d "$BACKUP_DIR" ]]; then
         log_info "Creating backup directory: $BACKUP_DIR"
         mkdir -p "$BACKUP_DIR" || {
@@ -154,6 +152,9 @@ create_backup_dir() {
             exit 1
         }
     fi
+
+    # Convert to absolute path
+    BACKUP_DIR=$(realpath "$BACKUP_DIR")
 
     # Check write permissions
     if [[ ! -w "$BACKUP_DIR" ]]; then
@@ -163,6 +164,7 @@ create_backup_dir() {
 
     log_info "Using backup directory: $BACKUP_DIR"
 }
+
 
 # ----- Backup Functions -----
 create_dump_backup() {
