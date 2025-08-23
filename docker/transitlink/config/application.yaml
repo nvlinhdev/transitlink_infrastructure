@@ -143,6 +143,10 @@ springdoc:
     description: API documentation for the TransitLink application
 
   servers:
+    - url: http://localhost:8888
+      description: Local development server
+    - url: http://transitlink.fpt.edu.vn
+      description: Containerized deployment server
     - url: https://api.transitlink.dpdns.org
       description: Production server
 
