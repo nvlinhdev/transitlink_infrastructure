@@ -4,9 +4,6 @@ services:
     container_name: transitlink-frontend
     networks:
       - gateway
-    depends_on:
-      transitlink:
-        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: "curl -f http://localhost || exit 1"
