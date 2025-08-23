@@ -8,6 +8,7 @@ services:
       - "5432:5432"
 
   transitlink:
+    image: registry.gitlab.com/sep490_g80/transit-link-backend:dev
     volumes:
       - ../../transitlink/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
 

@@ -1,6 +1,7 @@
 ---
 - name: Deploy TransitLink system
   hosts: transitlink
+  become: true
 
   vars_files:
     - ../group_vars/secret.yaml

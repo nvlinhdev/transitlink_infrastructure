@@ -11,7 +11,6 @@ networks:
 
 volumes:
   redis-data:
-  keycloak-data:
   transitlink-data:
 
 services:
@@ -31,56 +30,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  keycloak-db:
-    image: bitnami/postgresql:17.5.0-debian-12-r20
-    container_name: keycloak-db
-    user: ${UID}:${GID}
-    environment:
-      POSTGRESQL_DATABASE: ${KEYCLOAK_DB_NAME}
-      POSTGRESQL_USERNAME: ${KEYCLOAK_DB_USER}
-      POSTGRESQL_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-    volumes:
-      - keycloak-data:/bitnami/postgresql
-    networks:
-      - database
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $KEYCLOAK_DB_USER -d $KEYCLOAK_DB_NAME"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  keycloak:
-    image: bitnami/keycloak:26.3.1-debian-12-r2
-    container_name: keycloak
-    user: ${UID}:${GID}
-    environment:
-      KEYCLOAK_DATABASE_HOST: keycloak-db
-      KEYCLOAK_DATABASE_NAME: ${KEYCLOAK_DB_NAME}
-      KEYCLOAK_DATABASE_USER: ${KEYCLOAK_DB_USER}
-      KEYCLOAK_DATABASE_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN_USER}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      KEYCLOAK_ENABLE_HEALTH_ENDPOINTS: true
-      KEYCLOAK_EXTRA_ARGS: --import-realm
-    volumes:
-      - ./keycloak/realms/:/opt/bitnami/keycloak/data/import/:ro
-    depends_on:
-      keycloak-db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks:
-      - database
-      - app
-    restart: unless-stopped
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -f http://localhost:9000/health/ready || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 60s
 
   transitlink-db:
     image: bitnami/postgresql:17.5.0-debian-12-r20
@@ -102,7 +51,7 @@ services:
       retries: 5
 
   transitlink:
-    image: registry.gitlab.com/sep490_g80/transit-link-backend:dev
+    image: registry.gitlab.com/sep490_g80/transit-link-backend:main
     container_name: transitlink
     user: ${UID}:${GID}
     environment:
@@ -117,21 +66,23 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
-      KEYCLOAK_SCHEMA: ${KEYCLOAK_SCHEMA}
-      KEYCLOAK_DOMAIN: ${KEYCLOAK_DOMAIN}
-      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
       TRANSITLINK_MAX_FILE_SIZE: ${TRANSITLINK_MAX_FILE_SIZE}
       TRANSITLINK_MAX_REQUEST_SIZE: ${TRANSITLINK_MAX_REQUEST_SIZE}
       TRANSITLINK_STORAGE_PROVIDER: ${TRANSITLINK_STORAGE_PROVIDER}
       TRANSITLINK_WORKING_DIR: ${TRANSITLINK_WORKING_DIR}
       TRANSITLINK_MAX_LOG_FILE_SIZE: ${TRANSITLINK_MAX_LOG_FILE_SIZE}
       TRANSITLINK_MAX_LOG_HISTORY: ${TRANSITLINK_MAX_LOG_HISTORY}
-      FIREBASE_CONFIG_PATH: /transitlink/secrets/${FIREBASE_CONFIG_FILE}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./transitlink/data:/transitlink/data
       - ./transitlink/logs:/transitlink/logs
       - ./transitlink/config:/transitlink/config
-      - ./transitlink/secrets:/transitlink/secrets
     depends_on:
       transitlink-db:
         condition: service_healthy
@@ -155,8 +106,6 @@ services:
     ports:
       - "80:80"
     depends_on:
-      keycloak:
-        condition: service_healthy
       transitlink:
         condition: service_healthy
     networks:

@@ -1,8 +1,4 @@
-services:
-  keycloak:
-    environment:
-      KEYCLOAK_PROXY_HEADERS: xforwarded
-  
+services:  
   transitlink-frontend:
     image: registry.gitlab.com/sep490_g80/transit-link-web-app
     container_name: transitlink-frontend
