@@ -9,8 +9,10 @@ The system is managed with **Docker Compose** and can be deployed either manuall
 
 You need two repositories located at the same root folder:
 
-/project-root
+/transitlink
+
 │── /infrastructure
+
 │── /transit-link-backend
 
 
@@ -42,20 +44,10 @@ Edit .env.local or .env.prod according to your needs.
 
 3. Run with Docker Compose
 🖥️ Local development
-docker compose \
-  -f compose.yaml \
-  -f compose.local.yaml \
-  --env-file .env.local \
-  up -d
+docker compose -f compose.yaml -f compose.local.yaml --env-file .env.local up -d
 
 🌐 Production
-docker compose \
-  -f compose.yaml \
-  -f compose.prod.yaml \
-  -f compose.api.yaml \
-  -f compose.web.yaml \
-  --env-file .env.prod \
-  up -d
+docker compose -f compose.yaml -f compose.prod.yaml -f compose.api.yaml -f compose.web.yaml --env-file .env.prod up -d
 
 4. Deploy with Ansible (optional)
 
@@ -68,9 +60,7 @@ cd infrastructure/ansible
 
 Run the desired playbook:
 
-ansible-playbook ./playbook/<playbook-name>.yaml \
-  --ask-vault-pass \
-  --ask-become-pass
+ansible-playbook ./playbook/<playbook-name>.yaml --ask-vault-pass --ask-become-pass
 
 📌 Notes
 
