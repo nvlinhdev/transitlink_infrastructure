@@ -10,7 +10,7 @@ services:
   transitlink:
     image: registry.gitlab.com/sep490_g80/transit-link-backend:dev
     volumes:
-      - ../../transitlink/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
+      - ../../transit-link-backend/build/libs/transitlink-1.0.0-SNAPSHOT.jar:/transitlink/transitlink.jar
 
   nginx:
     volumes:
