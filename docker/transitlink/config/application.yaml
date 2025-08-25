@@ -106,7 +106,7 @@ app:
       - /actuator/health
       - /actuator/info
       - /login/oauth2/**
-      - /api/auth/**
+      - /api/identity/auth/**
       - /oauth2/**
     cors:
       allowed-origins:
@@ -114,6 +114,7 @@ app:
         - "http://localhost:8888"
         - "https://transitlink.dpdns.org"
         - "http://api.transitlink.fpt.edu.vn"
+        - "https://api.transitlink.dpdns.org"
       allowed-methods:
         - GET
         - POST
@@ -137,7 +138,7 @@ app:
       max-attempts: 5
       rate-limit-minutes: 1
     frontend:
-      base-url: "http://localhost:4200"
+      base-url: ${FRONTEND_BASE_URL:"http://localhost:4200"}
 
 
 # SpringDoc configuration for API documentation
@@ -156,13 +157,13 @@ springdoc:
   servers:
     - url: http://localhost:8888
       description: Local development server
-    - url: http://transitlink.fpt.edu.vn
+    - url: http://api.transitlink.fpt.edu.vn
       description: Containerized deployment server
     - url: https://api.transitlink.dpdns.org
       description: Production server
 
   groups:
-    - group: auth
-      paths: /api/auth/**
+    - group: identity
+      paths: /api/identity/**
     - group: storage
       paths: /api/storage/**
