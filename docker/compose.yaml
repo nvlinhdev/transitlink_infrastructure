@@ -12,6 +12,7 @@ networks:
 volumes:
   redis-data:
   transitlink-data:
+  elasticsearch_data:
 
 services:
   redis:
@@ -49,6 +50,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  elasticsearch:
+    image: bitnami/elasticsearch:9.1.2-debian-12-r0
+    container_name: elasticsearch
+    environment:
+      ELASTICSEARCH_HEAP_SIZE: "1024m"
+      ELASTICSEARCH_ENABLE_SECURITY: "true"
+      ELASTICSEARCH_PASSWORD: "Transitlink@123"
+      ELASTICSEARCH_SKIP_TRANSPORT_TLS: "true"
+      ELASTICSEARCH_HTTP_PORT_NUMBER: "9200"
+      ELASTICSEARCH_TRANSPORT_PORT_NUMBER: "9300"
+      ELASTICSEARCH_CLUSTER_NAME: "my-cluster"
+      ELASTICSEARCH_NODE_NAME: "node-1"
+      ELASTICSEARCH_BIND_ADDRESS: "0.0.0.0"
+      ELASTICSEARCH_ENABLE_REST_TLS: "false"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch_data:/bitnami/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-u", "elastic:Transitlink@123", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
 
   transitlink:
     image: registry.gitlab.com/sep490_g80/transit-link-backend:main
@@ -88,6 +115,8 @@ services:
       transitlink-db:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      elasticsearch:
         condition: service_healthy
     networks:
       - database
