@@ -7,6 +7,11 @@ services:
     ports:
       - "5432:5432"
 
+  elasticsearch:
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+
   transitlink:
     image: registry.gitlab.com/sep490_g80/transit-link-backend:dev
     volumes:

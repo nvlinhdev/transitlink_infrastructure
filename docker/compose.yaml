@@ -54,20 +54,15 @@ services:
   elasticsearch:
     image: bitnami/elasticsearch:9.1.2-debian-12-r0
     container_name: elasticsearch
+    networks:
+      - database
     environment:
-      ELASTICSEARCH_HEAP_SIZE: "1024m"
-      ELASTICSEARCH_ENABLE_SECURITY: "true"
       ELASTICSEARCH_PASSWORD: "Transitlink@123"
       ELASTICSEARCH_SKIP_TRANSPORT_TLS: "true"
-      ELASTICSEARCH_HTTP_PORT_NUMBER: "9200"
-      ELASTICSEARCH_TRANSPORT_PORT_NUMBER: "9300"
-      ELASTICSEARCH_CLUSTER_NAME: "my-cluster"
+      ELASTICSEARCH_CLUSTER_NAME: "transitlink-cluster"
       ELASTICSEARCH_NODE_NAME: "node-1"
-      ELASTICSEARCH_BIND_ADDRESS: "0.0.0.0"
       ELASTICSEARCH_ENABLE_REST_TLS: "false"
-    ports:
-      - "9200:9200"
-      - "9300:9300"
+      ELASTICSEARCH_PLUGINS: "analysis-icu"    
     volumes:
       - elasticsearch_data:/bitnami/elasticsearch/data
     healthcheck:
@@ -93,20 +88,18 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
-      TRANSITLINK_MAX_FILE_SIZE: ${TRANSITLINK_MAX_FILE_SIZE}
-      TRANSITLINK_MAX_REQUEST_SIZE: ${TRANSITLINK_MAX_REQUEST_SIZE}
-      TRANSITLINK_STORAGE_PROVIDER: ${TRANSITLINK_STORAGE_PROVIDER}
-      TRANSITLINK_WORKING_DIR: ${TRANSITLINK_WORKING_DIR}
-      TRANSITLINK_MAX_LOG_FILE_SIZE: ${TRANSITLINK_MAX_LOG_FILE_SIZE}
-      TRANSITLINK_MAX_LOG_HISTORY: ${TRANSITLINK_MAX_LOG_HISTORY}
+      ELASTIC_HOST: elasticsearch
+      ELASTIC_PORT: 9200
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT}
       SMTP_USER: ${SMTP_USER}
-      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       JWT_SECRET: ${JWT_SECRET}
+      MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN}
+      TRANSITLINK_WORKING_DIR: ${TRANSITLINK_WORKING_DIR}
     volumes:
       - ./transitlink/data:/transitlink/data
       - ./transitlink/logs:/transitlink/logs
@@ -139,10 +132,8 @@ services:
       transitlink:
         condition: service_healthy
     networks:
-      gateway:
-        aliases:
-          - ${KEYCLOAK_DOMAIN}
-      app:
+      - app
+      - gateway
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "nginx -t"]
