@@ -57,7 +57,7 @@ services:
     networks:
       - database
     environment:
-      ELASTICSEARCH_PASSWORD: "Transitlink@123"
+      ELASTICSEARCH_PASSWORD: ${ELASTIC_PASSWORD}
       ELASTICSEARCH_SKIP_TRANSPORT_TLS: "true"
       ELASTICSEARCH_CLUSTER_NAME: "transitlink-cluster"
       ELASTICSEARCH_NODE_NAME: "node-1"
@@ -99,6 +99,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       JWT_SECRET: ${JWT_SECRET}
       MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS}
       TRANSITLINK_WORKING_DIR: ${TRANSITLINK_WORKING_DIR}
     volumes:
       - ./transitlink/data:/transitlink/data

@@ -112,7 +112,9 @@ app:
       - /actuator/info
       - /login/oauth2/**
       - /api/identity/auth/**
+      - /api/identity/registration/**
       - /oauth2/**
+      - /ws/**
     cors:
       allowed-origins:
         - "http://localhost:4200"
@@ -120,6 +122,7 @@ app:
         - "https://transitlink.dpdns.org"
         - "http://api.transitlink.fpt.edu.vn"
         - "https://api.transitlink.dpdns.org"
+        - "http://localhost:3000"
       allowed-methods:
         - GET
         - POST
@@ -170,7 +173,15 @@ springdoc:
       description: Production server
 
   groups:
+    - group: notification
+      paths: /api/notifications/**
     - group: identity
       paths: /api/identity/**
+    - group: location
+      paths: /api/location/**
+    - group: fleet
+      paths: /api/fleet/**
+    - group: trip
+      paths: /api/trip/**
     - group: storage
       paths: /api/storage/**
