@@ -1,3 +1,3 @@
 services:
   transitlink:
-    image: registry.gitlab.com/sep490_g80/transit-link-backend:f2dd487f
+    image: registry.gitlab.com/sep490_g80/transit-link-backend:4e35cb68

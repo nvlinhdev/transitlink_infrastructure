@@ -105,6 +105,7 @@ services:
       - ./transitlink/data:/transitlink/data
       - ./transitlink/logs:/transitlink/logs
       - ./transitlink/config:/transitlink/config
+      - ./transitlink/secrets:/transitlink/secrets:ro
     depends_on:
       transitlink-db:
         condition: service_healthy
